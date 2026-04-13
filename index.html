@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="ko" style="color-scheme:light;">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light">
+<title>HOUSE 🏠</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Pretendard','Apple SD Gothic Neo',sans-serif;background:#fdf7f5;color:#2a1f1c;min-height:100vh;}
+.container{max-width:1000px;margin:0 auto;padding:1.5rem;}
+.header{display:flex;align-items:center;justify-content:space-between;background:white;border-radius:16px;padding:1.1rem 1.4rem;border:0.5px solid #f0d8d4;margin-bottom:1rem;}
+.title{font-size:20px;font-weight:500;}
+.sub{font-size:12px;color:#c4a09a;margin-top:2px;}
+.btn-add{background:#fde4de;color:#a04040;border:none;border-radius:10px;padding:9px 18px;font-size:13px;font-weight:500;cursor:pointer;}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:1rem;}
+.stat{background:white;border-radius:12px;padding:12px 14px;border:0.5px solid #f0d8d4;}
+.stat-label{font-size:11px;color:#c4a09a;margin-bottom:3px;}
+.stat-value{font-size:20px;font-weight:500;}
+.stat-sub{font-size:11px;color:#d4b8b4;margin-top:2px;}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:1.25rem;}
+.chip{border:0.5px solid #f0d8d4;border-radius:20px;padding:5px 16px;font-size:13px;color:#b08080;background:white;cursor:pointer;white-space:nowrap;}
+.chip.active{background:#fde4de;color:#a04040;border-color:#f0b8b0;font-weight:500;}
+.empty{text-align:center;padding:4rem 1rem;}
+.empty-icon{font-size:48px;margin-bottom:12px;}
+.empty-text{font-size:15px;margin-bottom:6px;color:#b08080;}
+.empty-sub{font-size:13px;color:#c4a09a;}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+.card{background:white;border:0.5px solid #f0d8d4;border-radius:16px;overflow:hidden;}
+.card.excluded{opacity:0.45;}
+.card-map{height:120px;position:relative;overflow:hidden;background:#faeae6;}
+.kakao-btn{position:absolute;bottom:8px;right:8px;background:#FEE500;border:none;border-radius:6px;font-size:10px;font-weight:500;color:#2a1f1c;padding:3px 8px;cursor:pointer;z-index:1;}
+.status-badge{position:absolute;top:8px;left:8px;font-size:11px;font-weight:500;padding:3px 9px;border-radius:10px;z-index:1;}
+.badge-interest{background:#fde4de;color:#a04040;}
+.badge-excluded{background:#f0ece8;color:#888;}
+.auction-badge{position:absolute;top:8px;right:8px;background:#fff3e0;color:#b45309;font-size:10px;font-weight:500;padding:3px 8px;border-radius:10px;z-index:1;}
+.card-body{padding:12px 14px;}
+.card-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:5px;}
+.card-name{font-size:14px;font-weight:500;}
+.card-addr{font-size:11px;color:#c4a09a;margin-top:1px;}
+.card-stars{font-size:12px;color:#f0b0a0;flex-shrink:0;margin-left:4px;}
+.price-label{font-size:11px;color:#c4a09a;margin-bottom:1px;}
+.price-val{font-size:15px;font-weight:500;color:#a04040;margin-bottom:7px;}
+.tags{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:7px;}
+.tag{font-size:11px;color:#b08080;background:#fdf0ec;padding:2px 8px;border-radius:10px;}
+.photo-strip{display:flex;gap:4px;margin-bottom:7px;}
+.photo-thumb{width:46px;height:36px;border-radius:4px;object-fit:cover;}
+.photo-more{width:46px;height:36px;background:#faeae6;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:10px;color:#c4a09a;}
+.memo-preview{font-size:12px;color:#9a8a88;line-height:1.5;margin-bottom:7px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.card-footer{display:flex;align-items:center;justify-content:space-between;padding-top:8px;border-top:0.5px solid #faeae6;}
+.card-date{font-size:11px;color:#d4b8b4;}
+.card-actions{display:flex;gap:6px;}
+.btn-edit{font-size:11px;color:#b08080;background:none;border:0.5px solid #f0d8d4;border-radius:6px;padding:3px 8px;cursor:pointer;}
+.btn-delete{font-size:11px;color:#c4a09a;background:none;border:none;cursor:pointer;padding:3px;}
+.overlay{position:fixed;inset:0;background:rgba(42,31,28,0.35);z-index:100;display:none;align-items:center;justify-content:center;padding:1rem;}
+.overlay.show{display:flex;}
+.modal{background:white;border-radius:20px;width:100%;max-width:520px;max-height:90vh;overflow-y:auto;}
+.modal-header{display:flex;align-items:center;justify-content:space-between;padding:1.1rem 1.4rem;border-bottom:0.5px solid #faeae6;position:sticky;top:0;background:white;border-radius:20px 20px 0 0;z-index:1;}
+.modal-title{font-size:16px;font-weight:500;}
+.btn-close{background:none;border:none;font-size:20px;color:#c4a09a;cursor:pointer;line-height:1;}
+.modal-body{padding:1.2rem 1.4rem;display:flex;flex-direction:column;gap:14px;}
+.modal-footer{padding:1rem 1.4rem;border-top:0.5px solid #faeae6;display:flex;gap:8px;justify-content:flex-end;}
+.form-group{display:flex;flex-direction:column;gap:5px;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.form-label{font-size:12px;color:#b08080;font-weight:500;}
+.form-label span{font-size:10px;color:#c4a09a;font-weight:400;margin-left:4px;}
+input[type=text],input[type=date],textarea{border:0.5px solid #f0d8d4;border-radius:9px;padding:9px 12px;font-size:13px;color:#2a1f1c;background:white;width:100%;outline:none;font-family:inherit;}
+input[type=text]::placeholder,textarea::placeholder{color:#d4b8b4;}
+input[type=text]:focus,textarea:focus{border-color:#f0b8b0;}
+textarea{resize:none;line-height:1.6;}
+.price-row{display:flex;align-items:center;gap:8px;}
+.price-row input{flex:1;}
+.price-unit{font-size:13px;color:#b08080;flex-shrink:0;}
+.price-preview{font-size:12px;color:#a04040;font-weight:500;margin-top:4px;min-height:16px;}
+.size-row{display:flex;gap:8px;}
+.size-wrap{flex:1;position:relative;}
+.size-wrap input{padding-right:32px;}
+.size-unit{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:12px;color:#c4a09a;pointer-events:none;}
+.auction-row{display:flex;align-items:center;gap:10px;}
+.auction-check{display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;flex-shrink:0;}
+input[type=checkbox]{width:15px;height:15px;accent-color:#a04040;cursor:pointer;}
+.star-input{display:flex;gap:6px;}
+.star-btn{font-size:26px;color:#f0d8d4;cursor:pointer;background:none;border:none;padding:0;line-height:1;}
+.star-btn.filled{color:#f0b0a0;}
+.status-tabs{display:flex;gap:8px;}
+.status-tab{flex:1;padding:9px;font-size:13px;text-align:center;border:0.5px solid #f0d8d4;border-radius:9px;cursor:pointer;background:white;color:#b08080;}
+.status-tab.active{background:#fde4de;color:#a04040;border-color:#f0b8b0;font-weight:500;}
+.photo-upload-area{border:0.5px dashed #f0b8b0;border-radius:10px;padding:16px;text-align:center;font-size:12px;color:#c4a09a;line-height:1.9;background:#fdf7f5;cursor:pointer;}
+.photo-preview-list{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;}
+.photo-preview-item{position:relative;}
+.photo-preview-item img{width:60px;height:60px;border-radius:8px;object-fit:cover;border:0.5px solid #f0d8d4;}
+.photo-remove{position:absolute;top:-5px;right:-5px;background:#a04040;color:white;border:none;border-radius:50%;width:16px;height:16px;font-size:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.kakao-map-btn{width:100%;padding:10px;background:#FEE500;border:none;border-radius:9px;font-size:13px;font-weight:500;color:#2a1f1c;cursor:pointer;margin-top:6px;}
+.btn-cancel{border:0.5px solid #f0d8d4;background:white;border-radius:9px;padding:9px 22px;font-size:13px;color:#b08080;cursor:pointer;}
+.btn-save{background:#fde4de;color:#a04040;border:none;border-radius:9px;padding:9px 22px;font-size:13px;font-weight:500;cursor:pointer;}
+.toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%);background:#2a1f1c;color:white;padding:10px 20px;border-radius:20px;font-size:13px;z-index:999;opacity:0;transition:opacity 0.3s;pointer-events:none;white-space:nowrap;}
+.toast.show{opacity:1;}
+@media(max-width:900px){.stats{grid-template-columns:repeat(2,1fr);}.grid{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:540px){.container{padding:1rem;}.grid{grid-template-columns:1fr;}.form-row{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div><div class="title">HOUSE 🏠</div><div class="sub">매물 비교</div></div>
+    <button class="btn-add" id="btn-add">+ 매물 추가</button>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="stat-label">총 매물</div><div class="stat-value" id="stat-total">0</div><div class="stat-sub" id="stat-region">-</div></div>
+    <div class="stat"><div class="stat-label">관심</div><div class="stat-value" id="stat-interest">0</div><div class="stat-sub">검토 중</div></div>
+    <div class="stat"><div class="stat-label">제외</div><div class="stat-value" id="stat-excluded">0</div><div class="stat-sub">제외됨</div></div>
+    <div class="stat"><div class="stat-label">경매</div><div class="stat-value" id="stat-auction">0</div><div class="stat-sub">매각기일 있음</div></div>
+  </div>
+  <div class="filters" id="filters">
+    <button class="chip active" data-filter="all">전체</button>
+    <button class="chip" data-filter="경매">경매</button>
+    <button class="chip" data-filter="제외">제외</button>
+  </div>
+  <div id="card-grid" class="grid" style="display:none;"></div>
+  <div id="empty-state" class="empty">
+    <div class="empty-icon">🏠</div>
+    <div class="empty-text">아직 등록된 매물이 없어요</div>
+    <div class="empty-sub">매물 추가 버튼을 눌러 시작해보세요</div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-title">새 매물 추가</div>
+      <button class="btn-close" id="btn-close">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="edit-id">
+      <div class="form-row">
+        <div class="form-group">
+          <div class="form-label">아파트명</div>
+          <input type="text" id="f-name" placeholder="예) 래미안 포레스트">
+        </div>
+        <div class="form-group">
+          <div class="form-label">구 <span>필터 탭 자동 추가</span></div>
+          <div style="position:relative;">
+            <input type="text" id="f-gu" placeholder="예) 마포구" autocomplete="off">
+            <div id="gu-dropdown" style="display:none;position:absolute;top:100%;left:0;right:0;background:white;border:0.5px solid #f0b8b0;border-radius:9px;margin-top:4px;z-index:50;overflow:hidden;box-shadow:0 4px 12px rgba(42,31,28,0.08);"></div>
+          </div>
+        </div>
+      </div>
+      <div class="form-group">
+        <div class="form-label">주소</div>
+        <input type="text" id="f-addr" placeholder="예) 서울시 마포구 공덕동 352">
+        <button class="kakao-map-btn" id="btn-kakao">🗺️ 카카오맵 확인</button>
+      </div>
+      <div class="form-group">
+        <div class="form-label">매매가</div>
+        <div class="price-row">
+          <input type="text" id="f-eok" placeholder="3">
+          <span class="price-unit">억</span>
+          <input type="text" id="f-man" placeholder="2000">
+          <span class="price-unit">만원</span>
+        </div>
+        <div class="price-preview" id="price-preview"></div>
+      </div>
+      <div class="form-group">
+        <div class="form-label">타입 / 평수</div>
+        <div class="size-row">
+          <div class="size-wrap">
+            <input type="text" id="f-sqm" placeholder="예) 84.89">
+            <span class="size-unit">㎡</span>
+          </div>
+          <div class="size-wrap">
+            <input type="text" id="f-pyeong" placeholder="자동 계산" readonly style="background:#fdf7f5;color:#a04040;font-weight:500;">
+            <span class="size-unit">평</span>
+          </div>
+        </div>
+        <div style="font-size:11px;color:#c4a09a;margin-top:4px;">㎡ 입력 시 평수 자동 계산</div>
+      </div>
+      <div class="form-group">
+        <div class="form-label">경매 여부</div>
+        <div class="auction-row">
+          <label class="auction-check"><input type="checkbox" id="f-auction"> 경매 매물</label>
+          <input type="text" id="f-auction-date" placeholder="매각기일 예) 2025.01.15" disabled style="opacity:0.4;">
+        </div>
+      </div>
+      <div class="form-group">
+        <div class="form-label">별점</div>
+        <div class="star-input">
+          <button class="star-btn" data-v="1">★</button>
+          <button class="star-btn" data-v="2">★</button>
+          <button class="star-btn" data-v="3">★</button>
+          <button class="star-btn" data-v="4">★</button>
+          <button class="star-btn" data-v="5">★</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <div class="form-label">상태</div>
+        <div class="status-tabs">
+          <button class="status-tab active" id="tab-interest">관심</button>
+          <button class="status-tab" id="tab-excluded">제외</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <div class="form-label">내부 사진 <span>최대 10장</span></div>
+        <div class="photo-upload-area" id="photo-upload-area">📷 클릭해서 사진 업로드</div>
+        <input type="file" id="f-photos" accept="image/*" multiple style="display:none;">
+        <div class="photo-preview-list" id="photo-list"></div>
+      </div>
+      <div class="form-group">
+        <div class="form-label">메모 / 특이사항</div>
+        <textarea id="f-memo" rows="3" placeholder="채광, 교통, 관리비, 주변 환경 등 자유롭게"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" id="btn-cancel">취소</button>
+      <button class="btn-save" id="btn-save">저장</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-storage.js";
+
+const app = initializeApp({
+  apiKey: "AIzaSyBQAiPbVvAbQv6YFku1qH3JRP_Wg2GRjlw",
+  authDomain: "happy-project-sh2.firebaseapp.com",
+  projectId: "happy-project-sh2",
+  storageBucket: "happy-project-sh2.firebasestorage.app",
+  messagingSenderId: "546393656191",
+  appId: "1:546393656191:web:749fbfb32148d99cf8e84a"
+});
+const db = getFirestore(app);
+const storage = getStorage(app);
+const COL = "listings";
+
+// ── 상태 ──
+let listings = [];
+let currentFilter = 'all';
+let currentStar = 0;
+let currentStatus = '관심';
+let pendingPhotos = [];
+let existingPhotos = [];
+
+// ── 유틸 ──
+const $ = id => document.getElementById(id);
+
+function toast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function fmtPrice(eok, man) {
+  const e = parseInt(eok)||0, m = parseInt(man)||0;
+  if (!e && !m) return '-';
+  return (e ? e+'억 ' : '') + (m ? Number(m).toLocaleString()+'만원' : '');
+}
+
+// ── 렌더 ──
+function renderAll() { renderStats(); renderFilters(); renderCards(); }
+
+function renderStats() {
+  const gu = new Set(listings.map(l=>l.gu).filter(Boolean));
+  $('stat-total').textContent = listings.length;
+  $('stat-region').textContent = gu.size ? [...gu].join(', ') : '-';
+  $('stat-interest').textContent = listings.filter(l=>l.status==='관심').length;
+  $('stat-excluded').textContent = listings.filter(l=>l.status==='제외').length;
+  $('stat-auction').textContent = listings.filter(l=>l.isAuction).length;
+}
+
+function renderFilters() {
+  const con = $('filters');
+  con.querySelectorAll('[data-gu]').forEach(c=>c.remove());
+  const anchor = con.querySelector('[data-filter="경매"]');
+  const guSet = new Set(listings.map(l=>l.gu).filter(Boolean));
+  [...guSet].forEach(gu => {
+    const b = document.createElement('button');
+    b.className = 'chip' + (currentFilter===gu?' active':'');
+    b.dataset.filter = gu; b.dataset.gu = gu;
+    b.textContent = gu;
+    b.addEventListener('click', () => setFilter(gu));
+    con.insertBefore(b, anchor);
+  });
+  con.querySelectorAll('.chip').forEach(c => c.classList.toggle('active', c.dataset.filter===currentFilter));
+}
+
+function renderCards() {
+  const grid = $('card-grid'), empty = $('empty-state');
+  let fl = listings;
+  if (currentFilter==='경매') fl = listings.filter(l=>l.isAuction);
+  else if (currentFilter==='제외') fl = listings.filter(l=>l.status==='제외');
+  else if (currentFilter!=='all') fl = listings.filter(l=>l.gu===currentFilter);
+
+  grid.innerHTML = '';
+  if (!fl.length) { grid.style.display='none'; empty.style.display='block'; return; }
+  grid.style.display='grid'; empty.style.display='none';
+
+  fl.forEach(l => {
+    const d = document.createElement('div');
+    d.className = 'card'+(l.status==='제외'?' excluded':'');
+    d.innerHTML = cardHTML(l);
+    d.querySelector('.btn-edit').addEventListener('click', e=>{e.stopPropagation();openModal(l.id);});
+    d.querySelector('.btn-delete').addEventListener('click', e=>{e.stopPropagation();doDelete(l.id);});
+    d.querySelector('.kakao-btn').addEventListener('click', e=>{e.stopPropagation();window.open('https://map.kakao.com/link/search/'+encodeURIComponent(l.addr||l.name),'_blank');});
+    grid.appendChild(d);
+  });
+}
+
+function cardHTML(l) {
+  const stars = '★'.repeat(l.stars||0)+'☆'.repeat(5-(l.stars||0));
+  const auc = l.isAuction ? `<div class="auction-badge">경매 ${l.auctionDate||''}</div>` : '';
+  const bc = l.status==='제외'?'badge-excluded':'badge-interest';
+  const ph = l.photos||[];
+  let pHTML = '';
+  if (ph.length) {
+    pHTML = '<div class="photo-strip">';
+    ph.slice(0,3).forEach(u=>{pHTML+=`<img class="photo-thumb" src="${u}" alt="">`;});
+    if(ph.length>3) pHTML+=`<div class="photo-more">+${ph.length-3}</div>`;
+    pHTML+='</div>';
+  }
+  const sz = [l.sqm?l.sqm+'㎡':'', l.pyeong?l.pyeong+'평':''].filter(Boolean).join(' · ');
+  const addr = (l.addr||l.gu||'').replace('서울특별시','서울').replace('서울시','서울');
+  const dt = l.createdAt ? new Date(l.createdAt).toLocaleDateString('ko-KR') : '';
+  return `
+  <div class="card-map">
+    ${ph.length>0
+      ? `<img src="${ph[0]}" alt="" style="width:100%;height:100%;object-fit:cover;display:block;">`
+      : `<svg width="100%" height="120" viewBox="0 0 260 120" xmlns="http://www.w3.org/2000/svg">
+      <rect width="260" height="120" fill="#faeae6"/>
+      <rect x="0" y="55" width="260" height="7" rx="2" fill="rgba(255,255,255,0.6)"/>
+      <rect x="85" y="0" width="7" height="120" rx="2" fill="rgba(255,255,255,0.6)"/>
+      <rect x="8" y="8" width="68" height="38" rx="2" fill="#f0d8d4"/>
+      <rect x="8" y="68" width="68" height="44" rx="2" fill="#f0d8d4"/>
+      <rect x="97" y="8" width="100" height="38" rx="2" fill="#f0d8d4"/>
+      <rect x="97" y="68" width="100" height="44" rx="2" fill="#f0d8d4"/>
+      <rect x="205" y="8" width="50" height="38" rx="2" fill="#f0d8d4"/>
+      <rect x="205" y="68" width="50" height="44" rx="2" fill="#f0d8d4"/>
+      <circle cx="45" cy="30" r="9" fill="#a04040" opacity="0.8"/>
+      <circle cx="45" cy="30" r="3.5" fill="white"/>
+    </svg>`
+    }
+    <div class="status-badge ${bc}">${l.status||'관심'}</div>
+    ${auc}
+    <button class="kakao-btn">🗺️ 카카오맵</button>
+  </div>
+  <div class="card-body">
+    <div class="card-top">
+      <div><div class="card-name">${l.name||''}</div><div class="card-addr">${addr}</div></div>
+      <div class="card-stars">${stars}</div>
+    </div>
+    <div class="price-label">${l.isAuction?'경매 감정가':'매매'}</div>
+    <div class="price-val">${fmtPrice(l.eok,l.man)}</div>
+    ${sz?`<div class="tags"><span class="tag">${sz}</span></div>`:''}
+    ${pHTML}
+    ${l.memo?`<div class="memo-preview">${l.memo}</div>`:''}
+    <div class="card-footer">
+      <div class="card-date">${dt}</div>
+      <div class="card-actions"><button class="btn-edit">수정</button><button class="btn-delete">✕</button></div>
+    </div>
+  </div>`;
+}
+
+// ── 필터 ──
+function setFilter(val) { currentFilter=val; renderFilters(); renderCards(); }
+
+// ── 모달 ──
+function openModal(id) {
+  $('overlay').classList.add('show');
+  $('modal-title').textContent = id ? '매물 수정' : '새 매물 추가';
+  $('edit-id').value = id||'';
+  if (id) {
+    const l = listings.find(x=>x.id===id); if(!l) return;
+    $('f-name').value=l.name||''; $('f-gu').value=l.gu||''; $('f-addr').value=l.addr||'';
+    $('f-eok').value=l.eok||''; $('f-man').value=l.man||'';
+    $('f-sqm').value=l.sqm||''; $('f-pyeong').value=l.pyeong||'';
+    $('f-auction').checked=!!l.isAuction;
+    $('f-auction-date').value=l.auctionDate||'';
+    $('f-auction-date').disabled=!l.isAuction;
+    $('f-auction-date').style.opacity=l.isAuction?'1':'0.4';
+    $('f-memo').value=l.memo||'';
+    currentStar=l.stars||0; currentStatus=l.status||'관심';
+    existingPhotos=[...(l.photos||[])]; pendingPhotos=[];
+    updatePricePreview();
+  } else {
+    resetForm();
+  }
+  updateStarUI(); updateStatusUI(); renderPhotoList();
+}
+
+function closeModal() { $('overlay').classList.remove('show'); resetForm(); }
+
+function resetForm() {
+  ['f-name','f-gu','f-addr','f-eok','f-man','f-sqm','f-pyeong','f-auction-date','f-memo'].forEach(id=>{$(id).value='';});
+  $('edit-id').value=''; $('f-auction').checked=false;
+  $('f-auction-date').disabled=true; $('f-auction-date').style.opacity='0.4';
+  $('price-preview').textContent='';
+  currentStar=0; currentStatus='관심'; pendingPhotos=[]; existingPhotos=[];
+  updateStarUI(); updateStatusUI(); renderPhotoList();
+}
+
+function updatePricePreview() {
+  const e=$('f-eok').value, m=$('f-man').value;
+  $('price-preview').textContent=(e||m)?'→ '+fmtPrice(e,m):'';
+}
+
+function calcPyeong() {
+  const v=parseFloat($('f-sqm').value);
+  $('f-pyeong').value=(!isNaN(v)&&v>0)?Math.round(v*0.3025*10)/10:'';
+}
+
+function updateStarUI() {
+  document.querySelectorAll('.star-btn').forEach(b=>b.classList.toggle('filled',parseInt(b.dataset.v)<=currentStar));
+}
+
+function updateStatusUI() {
+  $('tab-interest').classList.toggle('active',currentStatus==='관심');
+  $('tab-excluded').classList.toggle('active',currentStatus==='제외');
+}
+
+function renderPhotoList() {
+  const list=$('photo-list'); list.innerHTML='';
+  existingPhotos.forEach((url,i)=>{
+    const d=document.createElement('div'); d.className='photo-preview-item';
+    d.innerHTML=`<img src="${url}" alt=""><button class="photo-remove">✕</button>`;
+    d.querySelector('.photo-remove').addEventListener('click',()=>{existingPhotos.splice(i,1);renderPhotoList();});
+    list.appendChild(d);
+  });
+  pendingPhotos.forEach((p,i)=>{
+    const d=document.createElement('div'); d.className='photo-preview-item';
+    d.innerHTML=`<img src="${p.url}" alt=""><button class="photo-remove">✕</button>`;
+    d.querySelector('.photo-remove').addEventListener('click',()=>{pendingPhotos.splice(i,1);renderPhotoList();});
+    list.appendChild(d);
+  });
+}
+
+// ── 저장 ──
+async function doSave() {
+  const name=$('f-name').value.trim();
+  if(!name){toast('아파트명을 입력해주세요');return;}
+  const btn=$('btn-save'); btn.textContent='저장 중...'; btn.disabled=true;
+  try {
+    const urls=[];
+    for(const p of pendingPhotos){
+      const r=ref(storage,`listings/${Date.now()}_${p.file.name}`);
+      await uploadBytes(r,p.file);
+      urls.push(await getDownloadURL(r));
+    }
+    const data={
+      name, gu:$('f-gu').value.trim(), addr:$('f-addr').value.trim(),
+      eok:$('f-eok').value.trim(), man:$('f-man').value.trim(),
+      sqm:$('f-sqm').value.trim(), pyeong:$('f-pyeong').value.trim(),
+      isAuction:$('f-auction').checked, auctionDate:$('f-auction-date').value.trim(),
+      stars:currentStar, status:currentStatus,
+      memo:$('f-memo').value.trim(), photos:[...existingPhotos,...urls]
+    };
+    const eid=$('edit-id').value;
+    if(eid){ await updateDoc(doc(db,COL,eid),data); toast('수정되었습니다'); }
+    else { data.createdAt=Date.now(); await addDoc(collection(db,COL),data); toast('매물이 추가되었습니다'); }
+    closeModal();
+  } catch(e){ console.error(e); toast('오류: '+e.message); }
+  finally { btn.textContent='저장'; btn.disabled=false; }
+}
+
+// ── 삭제 ──
+async function doDelete(id) {
+  if(!confirm('이 매물을 삭제할까요?')) return;
+  try { await deleteDoc(doc(db,COL,id)); toast('삭제되었습니다'); }
+  catch(e){ toast('삭제 오류: '+e.message); }
+}
+
+// ── 실시간 구독 ──
+onSnapshot(collection(db,COL), snap=>{
+  listings=[];
+  snap.forEach(d=>listings.push({id:d.id,...d.data()}));
+  listings.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+  renderAll();
+});
+
+// ── 이벤트 바인딩 ──
+$('btn-add').addEventListener('click', ()=>openModal());
+$('btn-close').addEventListener('click', closeModal);
+$('btn-cancel').addEventListener('click', closeModal);
+$('btn-save').addEventListener('click', doSave);
+$('overlay').addEventListener('click', e=>{if(e.target===$('overlay'))closeModal();});
+$('f-eok').addEventListener('input', updatePricePreview);
+$('f-man').addEventListener('input', updatePricePreview);
+$('f-sqm').addEventListener('input', calcPyeong);
+$('f-auction').addEventListener('change', ()=>{
+  const c=$('f-auction').checked;
+  $('f-auction-date').disabled=!c;
+  $('f-auction-date').style.opacity=c?'1':'0.4';
+});
+document.querySelectorAll('.star-btn').forEach(b=>{
+  b.addEventListener('click',()=>{currentStar=parseInt(b.dataset.v);updateStarUI();});
+});
+$('tab-interest').addEventListener('click',()=>{currentStatus='관심';updateStatusUI();});
+$('tab-excluded').addEventListener('click',()=>{currentStatus='제외';updateStatusUI();});
+$('photo-upload-area').addEventListener('click',()=>$('f-photos').click());
+$('f-photos').addEventListener('change',e=>{
+  const files=Array.from(e.target.files);
+  const total=pendingPhotos.length+existingPhotos.length;
+  files.slice(0,10-total).forEach(f=>pendingPhotos.push({file:f,url:URL.createObjectURL(f)}));
+  renderPhotoList(); e.target.value='';
+});
+$('f-gu').addEventListener('input', ()=>{
+  const val = $('f-gu').value.trim();
+  const drop = $('gu-dropdown');
+  const guSet = new Set(listings.map(l=>l.gu).filter(Boolean));
+  const matches = [...guSet].filter(g => g.includes(val));
+  if (!matches.length || !val) { drop.style.display='none'; return; }
+  drop.innerHTML = matches.map(g =>
+    `<div style="padding:9px 12px;font-size:13px;cursor:pointer;color:#2a1f1c;" onmousedown="event.preventDefault();$('f-gu').value='${g}';$('gu-dropdown').style.display='none';">${g}</div>`
+  ).join('');
+  drop.style.display = 'block';
+});
+$('f-gu').addEventListener('blur', ()=>{ setTimeout(()=>{ $('gu-dropdown').style.display='none'; }, 150); });
+$('f-gu').addEventListener('focus', ()=>{
+  const val = $('f-gu').value.trim();
+  const drop = $('gu-dropdown');
+  const guSet = new Set(listings.map(l=>l.gu).filter(Boolean));
+  if (!guSet.size) return;
+  const matches = val ? [...guSet].filter(g=>g.includes(val)) : [...guSet];
+  if (!matches.length) return;
+  drop.innerHTML = matches.map(g =>
+    `<div style="padding:9px 12px;font-size:13px;cursor:pointer;color:#2a1f1c;" onmousedown="event.preventDefault();$('f-gu').value='${g}';$('gu-dropdown').style.display='none';">${g}</div>`
+  ).join('');
+  drop.style.display = 'block';
+});
+
+$('btn-kakao').addEventListener('click',()=>{
+  const q=$('f-addr').value||$('f-name').value;
+  if(!q){toast('주소 또는 아파트명을 먼저 입력해주세요');return;}
+  window.open('https://map.kakao.com/link/search/'+encodeURIComponent(q),'_blank');
+});
+document.querySelectorAll('#filters .chip').forEach(c=>{
+  c.addEventListener('click',()=>setFilter(c.dataset.filter));
+});
+</script>
+</body>
+</html>
